@@ -1,0 +1,27 @@
+# Various IDEs and Editors
+.vscode/
+.idea/
+**/*~
+
+# Mac OSX temporary files
+.DS_Store
+**/.DS_Store
+
+# dfx temporary files
+.dfx/
+
+# icp-cli cache (ephemeral; keep .icp/data/ if present)
+.icp/cache/
+
+# mops build cache (commit mops.toml and mops.lock)
+.mops/
+
+# generated files
+**/declarations/
+
+# frontend
+node_modules/
+dist/
+
+# environment variables
+.env
