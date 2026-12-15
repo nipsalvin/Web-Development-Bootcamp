@@ -1,0 +1,14 @@
+canisters:
+  - name: token
+    recipe:
+      type: "@dfinity/motoko@v5.0.0"
+      # plus Motoko path / config as needed
+
+  - name: token_assets   # or token_frontend
+    recipe:
+      type: "@dfinity/static-site@v0.3.3"
+      configuration:
+        dir: dist/token_assets
+        build:
+          - npm install
+          - npm run build

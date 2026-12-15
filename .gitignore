@@ -135,9 +135,12 @@ test
 client_secret*
 
 # =========================
-# Internet Computer (DFX)
+# Internet Computer (dfx / icp)
 # =========================
 .dfx/
+# icp-cli cache (ephemeral; keep .icp/data/ if present)
+# Use **/ so nested projects like ic-projects/token/.icp/cache/ match
+**/.icp/cache/
 canister_ids.json
 .generated/
 *.pem
@@ -158,6 +161,7 @@ target/
 Cargo.lock
 
 # =========================
-# Motoko
+# Motoko (mops)
 # =========================
+# Build/cache dir — ignore. Commit mops.toml and mops.lock for apps.
 .mops/
