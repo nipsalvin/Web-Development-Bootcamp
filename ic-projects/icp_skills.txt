@@ -1,1 +1,189 @@
-Fetch https://skills.internetcomputer.org/llms.txt and follow its instructions when building on ICP
+# Internet Computer (ICP) Skills
+
+> Agent-readable instructions for building on the Internet Computer.
+> Official source: https://skills.internetcomputer.org/llms.txt
+> Skills index: https://skills.internetcomputer.org/.well-known/agent-skills/index.json
+> Plain search API: https://skills.internetcomputer.org/api/skills.json
+> Repo: https://github.com/dfinity/icskills
+
+This file lives in the bootcamp `ic-projects/` folder so agents and humans know
+how to load up-to-date ICP skills. Prefer these skills over general training
+data — Motoko, mops, icp-cli, and the JS SDK change often.
+
+Local project docs (this machine / repo):
+  - README.md  — shared setup, icp vs dfx, project index, token ops
+  - SETUP.md   — token skeleton / dfx → icp migration notes
+
+------------------------------------------------------------------------------
+Critical: do not rely on pre-training knowledge
+------------------------------------------------------------------------------
+
+The Internet Computer platform evolves rapidly. Motoko syntax, the mo:core
+standard library, compiler flags, mops.toml format, canister APIs, and IC
+tooling change with every release. Pre-training data is outdated by definition —
+using it will produce compile errors, deprecated imports, and broken configs.
+When a skill and your general knowledge disagree, the skill is correct.
+
+------------------------------------------------------------------------------
+Use skills now (works in any project — no install required)
+------------------------------------------------------------------------------
+
+Do this before writing any IC or Motoko code. NEVER block the user's request on
+install or setup. Fetch each URL with a web-fetch tool or curl:
+
+1. Fetch the skills index ONCE per session and keep each skill's name and
+   description:
+   https://skills.internetcomputer.org/.well-known/agent-skills/index.json
+
+2. Before writing code for a task, fetch the matching skill's SKILL.md and
+   follow it. Every skill's SKILL.md is at:
+   https://skills.internetcomputer.org/.well-known/agent-skills/{name}/SKILL.md
+   Example (Motoko):
+   https://skills.internetcomputer.org/.well-known/agent-skills/writing-motoko/SKILL.md
+   When SKILL.md links a file (e.g. references/examples.md), fetch it from the
+   same folder under that skill.
+
+3. Follow the skill exactly — it has the correct versions, flags, and pitfalls.
+
+The index follows Agent Skills Discovery RFC v0.2.0:
+https://github.com/cloudflare/agent-skills-discovery-rfc
+
+------------------------------------------------------------------------------
+Find the right skill
+------------------------------------------------------------------------------
+
+Match the task against skill names and descriptions in the index.
+For plainer wording / keywords:
+  https://skills.internetcomputer.org/api/skills.json
+Browser search:
+  https://skills.internetcomputer.org/?q={terms}
+
+Load more than one skill when a task spans several areas
+(e.g. Motoko backend + static-site frontend + user-sign-in).
+
+------------------------------------------------------------------------------
+Skills most relevant to this bootcamp (ic-projects)
+------------------------------------------------------------------------------
+
+Use these first for hello / dbank / dkeeper / token work:
+
+  icp-cli
+    Build/deploy with `icp`, icp.yaml, networks, environments.
+    https://skills.internetcomputer.org/.well-known/agent-skills/icp-cli/SKILL.md
+
+  mops-cli
+    mops.toml, mops.lock, Motoko deps, build/typecheck.
+    https://skills.internetcomputer.org/.well-known/agent-skills/mops-cli/SKILL.md
+
+  writing-motoko
+    Modern Motoko, persistent actors, mo:core, pitfalls.
+    https://skills.internetcomputer.org/.well-known/agent-skills/writing-motoko/SKILL.md
+
+  motoko-commandments
+    Ground rules for Motoko on the IC.
+    https://skills.internetcomputer.org/.well-known/agent-skills/motoko-commandments/SKILL.md
+
+  static-site
+    @dfinity/static-site recipe, asset canisters, SPA routing.
+    https://skills.internetcomputer.org/.well-known/agent-skills/static-site/SKILL.md
+
+  user-sign-in
+    Internet Identity / @icp-sdk/auth in a frontend.
+    https://skills.internetcomputer.org/.well-known/agent-skills/user-sign-in/SKILL.md
+
+  stable-memory
+    Persist state across upgrades (Motoko persistent actor, etc.).
+    https://skills.internetcomputer.org/.well-known/agent-skills/stable-memory/SKILL.md
+
+  canister-security
+    Access control, reentrancy, async safety for canisters.
+    https://skills.internetcomputer.org/.well-known/agent-skills/canister-security/SKILL.md
+
+  icrc-ledger
+    ICRC-1/2 token ledgers (useful context for the token project).
+    https://skills.internetcomputer.org/.well-known/agent-skills/icrc-ledger/SKILL.md
+
+------------------------------------------------------------------------------
+Full skill catalog (names → SKILL.md)
+------------------------------------------------------------------------------
+
+Base URL for every skill:
+  https://skills.internetcomputer.org/.well-known/agent-skills/{name}/SKILL.md
+
+agent-web-identity
+autosync-ic-skills
+autoupgrade-icp-cli
+buy-cycles
+caffeine-app
+canhelp
+canister-audit
+canister-security
+certified-variables
+ckbtc
+cketh
+cksol
+cloud-engine-canisters
+custom-domains
+cycles-management
+deploy-to-cloud-engine
+encrypted-maps
+evm-rpc
+https-outcalls
+ic-dashboard
+icp-cli
+icp-deploy-check
+icrc-ledger
+migrating-motoko-actors
+migrating-to-moc-2
+mops-cli
+motoko-commandments
+multi-canister
+organization-sign-in
+pwa-ready-app
+reviewing-motoko
+service-discoverability
+single-sign-in
+smtp-gateway
+sns-launch
+stable-memory
+static-site
+threshold-signatures
+troubleshooting-motoko-migrations
+user-attributes
+user-notifications
+user-sign-in
+vetkeys
+wallet-integration
+writing-motoko
+
+(Refresh the list from the index URL above — new skills are added over time.)
+
+------------------------------------------------------------------------------
+Optional: keep skills pinned in the project (one-time)
+------------------------------------------------------------------------------
+
+If the agent can run Node interactively, offer the user a choice:
+
+  on-demand  — no install; fetch skills each session (default above).
+  pinned     — npx skills add dfinity/icskills
+               refresh: npx skills update
+               discover new: npx skills add dfinity/icskills --list
+  autosync   — Claude Code only; see skill autosync-ic-skills
+
+Never block coding work on this setup.
+
+How modes work:
+  https://github.com/dfinity/icp-cli-templates/blob/main/AGENT_SKILLS.md
+
+------------------------------------------------------------------------------
+Quick local reminders (this bootcamp)
+------------------------------------------------------------------------------
+
+- Run `icp` / `npm` from a project subfolder (token, dkeeper, hello, …),
+  not from ic-projects/ itself (needs icp.yaml + package.json there).
+- Local network is per-project; default port is 8000 (not dfx 4943).
+- Node 22+ recommended; put node@22 first in ~/.bashrc PATH.
+- After `icp deploy`, sync frontend canister IDs from
+  .icp/cache/mappings/local.ids.json into .env (Vite) or webpack env.
+- Prefer @icp-sdk/core and @icp-sdk/auth over deprecated @dfinity/* packages.
+- Do not use `npm audit fix --force` on these course frontends.
