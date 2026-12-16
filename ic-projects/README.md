@@ -1,62 +1,42 @@
 # Internet Computer Projects
 
-Full-stack decentralized apps (DApps) on the Internet Computer using **Motoko** for the backend and **React** (or similar) for the frontend.
+Full-stack DApps on the Internet Computer using **Motoko** and **React** (or similar).
 
-**Projects live under:** `~/Web-Development-Bootcamp/ic-projects`
+**Location:** `~/Web-Development-Bootcamp/ic-projects`
 
-This guide uses the **`icp` CLI** (not legacy `dfx`).
+This hub uses the **`icp` CLI** (not legacy `dfx`).
+
+| Doc | Purpose |
+|---|---|
+| [`README.md`](./README.md) (this file) | Shared setup, daily commands, all projects, token ops |
+| [`SETUP.md`](./SETUP.md) | Token skeleton / migration deep-dive (dfx → icp, mops, `@icp-sdk`) |
 
 ---
 
 ## Prerequisites
 
-### System requirements
-- **Windows 10/11** with WSL2
-- **Ubuntu** (via WSL)
-- **VS Code**
+### System
+- **Windows 10/11** with WSL2 + **Ubuntu**
+- **VS Code** (+ Motoko and Remote - WSL extensions)
 
----
-
-## 1. Initial setup (one-time)
-
-### Install WSL
-```bash
-wsl --install
-```
-
-Verify:
-```bash
-wsl --list --verbose
-```
-
-### Install VS Code
-Download from: [https://code.visualstudio.com/](https://code.visualstudio.com/)
-
-### Install VS Code extensions
-1. **Motoko Language Extension**  
-   [https://marketplace.visualstudio.com/items?itemName=dfinity-foundation.vscode-motoko](https://marketplace.visualstudio.com/items?itemName=dfinity-foundation.vscode-motoko)
-
-2. **Remote - WSL**  
-   [https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-wsl)
-
-### Install development tools (in WSL / Ubuntu)
+### One-time installs (WSL)
 
 **Homebrew:**
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-```
-
-Follow the installer’s “Next steps” to add Homebrew to your `PATH`, then verify:
-```bash
 brew --version
 ```
 
-**Node.js:**
+**Node.js 22+** (required for `token` and modern `@icp-sdk` stacks; Homebrew `node@22` is keg-only):
+
 ```bash
-brew install node
-node --version
-npm --version
+brew install node@22
+echo 'export PATH="/home/linuxbrew/.linuxbrew/opt/node@22/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+node -v    # expect v22.x
 ```
+
+**PATH gotcha:** Interactive WSL shells usually load **`~/.bashrc`**, not only **`~/.profile`**. If `node -v` is still 18 after installing 22, fix PATH in bashrc (details also in [`SETUP.md`](./SETUP.md)). Optional: `brew unlink node@18`.
 
 **ICP CLI:**
 ```bash
@@ -64,46 +44,15 @@ brew install icp
 icp --version
 ```
 
-Upgrade later with:
+**mops** (Motoko packages; needed for `token` and other mops-based projects):
 ```bash
-brew upgrade icp
+# typically available after IC tooling / brew; then in a project:
+mops --version
 ```
 
 ---
 
-## 2. Project setup
-
-### Create the projects folder
-```bash
-cd ~/Web-Development-Bootcamp
-mkdir -p ic-projects
-cd ic-projects
-```
-
-### Create a new DApp
-```bash
-icp new hello
-cd hello
-```
-
-### Open in VS Code
-```bash
-explorer.exe .   # optional: open in Windows Explorer
-code .
-```
-
-In VS Code:
-1. Choose **Reopen in WSL** if prompted
-2. Install the Remote - WSL extension in the WSL window if asked
-
-### Install npm dependencies
-```bash
-npm install
-```
-
----
-
-## 3. Daily commands (`icp` vs old `dfx`)
+## Daily commands (`icp` vs `dfx`)
 
 | Old (`dfx`) | New (`icp`) |
 |---|---|
@@ -118,86 +67,117 @@ npm install
 | `dfx generate` | **gone** → use `@icp-sdk/bindgen` |
 | `dfx deploy --network ic` | `icp deploy -e ic` |
 
-Help:
 ```bash
 icp --help
 icp canister --help
 ```
 
----
+### Local run pattern
 
-## 4. Running an app locally
-
-From a project directory (for example `hello`, `dkeeper`, `dbank`, or `token`):
+From a project directory:
 
 ```bash
-icp network start -d    # -d = detached / background
+export PATH="/home/linuxbrew/.linuxbrew/opt/node@22/bin:$PATH"   # if needed
+npm install
+icp network start -d
 icp deploy
-npm start               # frontend (if the project has one)
+npm start
 ```
 
 When finished:
+
 ```bash
 icp network stop
-# Stop npm with Ctrl+C in the terminal running npm start
+# Ctrl+C npm start
 ```
 
-### Important differences from `dfx`
-- The local network is **per project**, not one global replica.
-- Default local port is **8000**, not dfx’s **4943**.
-- Frontend dev servers are usually at **http://localhost:3000** (Vite/React templates) or **http://localhost:8080** (older webpack projects). Check that project’s README.
+- Local network is **per project** (not one global replica).
+- Default replica port: **8000** (not dfx’s **4943**).
+- Frontend: often **http://localhost:3000** (Vite) or **http://localhost:8080** (webpack).
 
 ---
 
-## 5. Testing a backend canister
+## Projects
 
-Example for a `hello` backend with a `greet` method:
+| Project | Role | Frontend | Notes |
+|---|---|---|---|
+| [`hello`](./hello/) | Starter greet DApp | varies | `icp canister call hello greet "World"` |
+| [`dbank`](./dbank/) | Simple bank | Vite ~3000 | Logs: `icp canister logs dbank_backend --follow` |
+| [`dkeeper`](./dkeeper/) | Notes keeper | Vite ~3000 | Logs: `icp canister logs dkeeper_backend --follow` |
+| [`token`](./token/) | Custom token / faucet | webpack ~8080 | Skeleton + ops below; migration: [`SETUP.md`](./SETUP.md) |
+
+Create a new app:
+
 ```bash
-icp canister call hello greet "World"
+cd ~/Web-Development-Bootcamp/ic-projects
+icp new my-app
+cd my-app
+npm install
 ```
 
-Expected output (typical):
-```text
-("Hello, World!")
-```
-
-Canister names differ by project (`dkeeper_backend`, `dbank_backend`, `token`, etc.).
-
----
-
-## 6. Project layout (typical)
+### Typical layout
 
 ```text
 my-project/
-├── src/
-│   ├── *_backend/          # Motoko backend
-│   └── *_frontend/         # Frontend (React, etc.)
-├── icp.toml / dfx.json     # Project config (template-dependent)
+├── icp.yaml                 # icp manifest (required for icp CLI)
+├── mops.toml / mops.lock    # when using Motoko via mops
+├── dfx.json                 # legacy; optional
 ├── package.json
-└── README.md
+└── src/
+    ├── *_backend/ or token/ # Motoko
+    └── *_frontend/ or *_assets/
 ```
-
-Older course projects (for example `token`) may still use `dfx.json` and webpack; newer ones (`dkeeper`, `dbank`) are set up for `icp`.
 
 ---
 
-## 7. Resources
+## Token ops
+
+Run from `ic-projects/token` after `icp deploy`. Skeleton / package migration: [`SETUP.md`](./SETUP.md).
+
+### Check balance
+
+```bash
+icp identity principal
+OWNER_PUBLIC_KEY="principal \"$(icp identity principal)\""
+echo $OWNER_PUBLIC_KEY
+icp canister call token balanceOf "( $OWNER_PUBLIC_KEY )"
+```
+
+### Charge the canister
+
+```bash
+icp canister status token --id-only
+CANISTER_PUBLIC_KEY="principal \"$(icp canister status token --id-only)\""
+echo $CANISTER_PUBLIC_KEY
+icp canister call token transfer "($CANISTER_PUBLIC_KEY, 500_000_000)"
+```
+
+### Deploy to mainnet
+
+```bash
+icp deploy -e ic
+LIVE_CANISTER_KEY="principal \"$(icp canister status token --id-only -e ic)\""
+icp canister call token transfer "($LIVE_CANISTER_KEY, 50_000_000)" -e ic
+icp canister status token_assets --id-only -e ic
+# URL: <canister-id>.raw.ic0.app
+```
+
+---
+
+## Frontend env note
+
+If you host a frontend without ICP tooling, avoid fetching the root key in production:
+
+- set `DFX_NETWORK` to `ic` (Webpack), or
+- override declarations env, or
+- use a custom `createActor`.
+
+---
+
+## Resources
 
 - [Internet Computer docs](https://internetcomputer.org/docs/current/developer-docs/)
 - [Motoko language guide](https://internetcomputer.org/docs/current/motoko/main/motoko)
 - [Quick start / local deploy](https://internetcomputer.org/docs/current/developer-docs/setup/deploy-locally)
-
-Per-project notes:
-- [`dkeeper/README.md`](./dkeeper/README.md)
-- [`dbank/README.md`](./dbank/README.md)
-- [`token/README.md`](./token/README.md)
-
----
-
-## Next steps
-
-- Change backend Motoko in `src/.../main.mo` (or the backend package for that project)
-- Update the frontend under `src/..._frontend` or `src/..._assets`
-- Deploy to mainnet with `icp deploy -e ic` when you are ready
 
 Happy building.
