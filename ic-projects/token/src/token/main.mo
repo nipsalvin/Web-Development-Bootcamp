@@ -1,11 +1,11 @@
 import Principal "mo:base/Principal";
 import HashMap "mo:base/HashMap";
-import Debug "mo:base/Debug";
+import Debug "mo:base/Debug"; // For live logging use icp canister logs <canister-name> -- follow with the text you want to log
 
 persistent actor Token {
     // Create an owner variable that is a Principal type and is initialized to the text
-    // Convert the text "2vxsx-fae" to a Principal type
-    var owner : Principal = Principal.fromText("2vxsx-fae");
+    // Convert the text "dwm5v-eddg4-pom5p-b3w34-ikyi5-pqrmx-6avgd-a6bhk-7ecsj-buamv-mqe" to a Principal type
+    var owner : Principal = Principal.fromText("dwm5v-eddg4-pom5p-b3w34-ikyi5-pqrmx-6avgd-a6bhk-7ecsj-buamv-mqe");
     // This will be the total supply of the token
     var totalSupply : Nat = 1000000000;
     // This will be the symbol of the token
@@ -36,4 +36,17 @@ persistent actor Token {
     public query func getSymbol() : async Text {
         return symbol;
     };
+
+    public shared(msg) func payOut() : async Text {
+        Debug.print(debug_show(msg.caller));
+        if ( balances.get(msg.caller) == null) {
+            let amount : Nat = 10000;
+            balances.put(msg.caller, amount);
+            Debug.print(debug_show("10000 sent"));
+            return "Success";
+        } else {
+            return "Already claimed";
+        }
+    };
+
 }

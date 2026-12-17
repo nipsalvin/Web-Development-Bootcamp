@@ -8,7 +8,7 @@ icp identity principal
 
 2. Save it somewhere.
 
-e.g. My principal id is: 2vxsx-fae
+e.g. My principal id is: dwm5v-eddg4-pom5p-b3w34-ikyi5-pqrmx-6avgd-a6bhk-7ecsj-buamv-mqe
 
 
 3. Format and store it in a command line variable:
