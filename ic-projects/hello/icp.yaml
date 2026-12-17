@@ -1,0 +1,13 @@
+canisters:
+  - name: hello_backend
+    recipe:
+      type: "@dfinity/motoko@v5.0.0"
+
+  - name: hello_frontend
+    recipe:
+      type: "@dfinity/static-site@v0.3.3"
+      configuration:
+        dir: src/hello_frontend/dist
+        build:
+          - npm install
+          - npm run build --workspace=hello_frontend
