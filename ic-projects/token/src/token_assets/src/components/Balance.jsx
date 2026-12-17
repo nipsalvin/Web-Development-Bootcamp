@@ -7,6 +7,7 @@ function Balance() {
   const [inputValue, setInput] = useState("");
   const [balanceResult, setBalance] = useState("");
   const [cryptoSymbol, setSymbol] = useState("");
+  const [isHidden, setIsHidden] = useState(true);
 
   async function handleClick() {
     // console.log("Balance Button Clicked");
@@ -22,6 +23,7 @@ function Balance() {
     const cryptoSymbol = await token.getSymbol();
     console.log('symbol: ', cryptoSymbol);
     setSymbol(cryptoSymbol);
+    setIsHidden(false);
   }
 
 
@@ -46,7 +48,7 @@ function Balance() {
       </p>
       {/* We need to change this to use useState to display the balance */}
       {/* <p>This account has a balance of XYZ.</p> */}
-      <p>This account has a balance of {balanceResult} {cryptoSymbol}.</p>
+      <p hidden={isHidden}>This account has a balance of {balanceResult} {cryptoSymbol}.</p>
     </div>
   );
 }

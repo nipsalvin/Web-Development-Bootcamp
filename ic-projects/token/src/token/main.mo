@@ -30,12 +30,10 @@ persistent actor Token {
             case null 0; // if the balance is null, return 0
             case (?result) result; // if the balance is not null, return the result
         };
-
         return balance;
-
     };
 
     public query func getSymbol() : async Text {
         return symbol;
-    }
+    };
 }
