@@ -1,21 +1,32 @@
 import Principal "mo:base/Principal";
 import HashMap "mo:base/HashMap";
 import Debug "mo:base/Debug"; // For live logging use icp canister logs <canister-name> -- follow with the text you want to log
+import Iter "mo:base/Iter";
 
 persistent actor Token {
     // Create an owner variable that is a Principal type and is initialized to the text
     // Convert the text "dwm5v-eddg4-pom5p-b3w34-ikyi5-pqrmx-6avgd-a6bhk-7ecsj-buamv-mqe" to a Principal type
-    var owner : Principal = Principal.fromText("dwm5v-eddg4-pom5p-b3w34-ikyi5-pqrmx-6avgd-a6bhk-7ecsj-buamv-mqe");
+    let owner : Principal = Principal.fromText("dwm5v-eddg4-pom5p-b3w34-ikyi5-pqrmx-6avgd-a6bhk-7ecsj-buamv-mqe");
     // This will be the total supply of the token
-    var totalSupply : Nat = 1000000000;
+    let totalSupply : Nat = 1000000000;
     // This will be the symbol of the token
-    var symbol : Text = "NIPS";
+    let symbol : Text = "NIPS";
+
+    // Create an array to save the stable balances
+    // stable var balanceEntries : [(Principal, Nat)] = [];
+    // You don't have to user 'stable' keyword for the array, because it is already stable by default
+    var balanceEntries : [(Principal, Nat)] = [];
 
     // Create a balance that associates a Principal with a Nat (number of tokens)
     // We initialize the HashMap with a size of 1, principal.equal and principal.hash are the equality and hash functions for the Principal type
-    transient var balances = HashMap.HashMap<Principal, Nat>(1, Principal.equal, Principal.hash);
+    private transient var balances = HashMap.HashMap<Principal, Nat>(1, Principal.equal, Principal.hash);
+    // Incase of a new canister, the balances HashMap will be empty, so we need to put the owner's balance
+    if (balances.size() < 1) {
+        balances.put(owner, totalSupply);
+    };
 
-    balances.put(owner, totalSupply);
+    // This is removed because it is already done in the postupgrade function
+    // balances.put(owner, totalSupply);
     
     public query func balanceOf(who: Principal) : async Nat {
         Debug.print(debug_show(who));
@@ -68,7 +79,19 @@ persistent actor Token {
             return "Insufficient balance";
         }
         
-
     };
 
+    system func preupgrade() {
+        Debug.print(debug_show("Preupgrade"));
+        balanceEntries := Iter.toArray(balances.entries()); // .entries() iterates over the HashMap and returns an iterator of tuples
+    };
+
+    system func postupgrade() {
+        Debug.print(debug_show("Postupgrade"));
+        balances := HashMap.fromIter<Principal, Nat>(balanceEntries.vals(), 1, Principal.equal, Principal.hash); // .fromIter() creates a HashMap from an iterator of tuples
+        // balances.put(owner, totalSupply);
+        if (balances.size() < 1) {
+            balances.put(owner, totalSupply);
+        }
+    };
 }
