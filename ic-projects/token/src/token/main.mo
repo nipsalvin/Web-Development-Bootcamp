@@ -41,9 +41,9 @@ persistent actor Token {
         Debug.print(debug_show(msg.caller));
         if ( balances.get(msg.caller) == null) {
             let amount : Nat = 10000;
-            balances.put(msg.caller, amount);
+            let result = await transfer(msg.caller, amount);
             Debug.print(debug_show("10000 sent"));
-            return "Success";
+            return result;
         } else {
             return "Already claimed";
         }
