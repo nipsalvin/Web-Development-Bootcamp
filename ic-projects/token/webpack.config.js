@@ -5,36 +5,31 @@ const TerserPlugin = require("terser-webpack-plugin");
 const CopyPlugin = require("copy-webpack-plugin");
 
 function initCanisterEnv() {
-  let localCanisters, prodCanisters;
-  try {
-    localCanisters = require(path.resolve(
-      ".dfx",
-      "local",
-      "canister_ids.json"
-    ));
-  } catch (error) {
-    console.log("No local canister_ids.json found. Continuing production");
-  }
-  try {
-    prodCanisters = require(path.resolve("canister_ids.json"));
-  } catch (error) {
-    console.log("No production canister_ids.json found. Continuing with local");
-  }
-
-  const network =
-    process.env.DFX_NETWORK ||
+  const environment =
+    process.env.ICP_ENVIRONMENT ||
     (process.env.NODE_ENV === "production" ? "ic" : "local");
 
-  const canisterConfig = network === "local" ? localCanisters : prodCanisters;
+  // icp writes local IDs to .icp/cache and persistent (e.g. mainnet) IDs to .icp/data
+  const candidates = [
+    path.resolve(".icp", "cache", "mappings", `${environment}.ids.json`),
+    path.resolve(".icp", "data", "mappings", `${environment}.ids.json`),
+  ];
 
-  if (!canisterConfig) {
+  let ids;
+  for (const file of candidates) {
+    try {
+      ids = require(file);
+      break;
+    } catch (error) {}
+  }
+
+  if (!ids) {
+    console.log(`No canister IDs found for icp environment "${environment}". Run \`icp deploy\` first.`);
     return {};
   }
 
-  return Object.entries(canisterConfig).reduce((prev, current) => {
-    const [canisterName, canisterDetails] = current;
-    prev[canisterName.toUpperCase() + "_CANISTER_ID"] =
-      canisterDetails[network];
+  return Object.entries(ids).reduce((prev, [canisterName, canisterId]) => {
+    prev[canisterName.toUpperCase() + "_CANISTER_ID"] = canisterId;
     return prev;
   }, {});
 }
