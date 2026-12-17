@@ -49,4 +49,26 @@ persistent actor Token {
         }
     };
 
+    public shared(msg) func transfer(to: Principal, amount: Nat) : async Text {
+        // We need to subtract the amount from the caller's balance
+        // Add it to the recipient's balance
+        let fromBalance = await balanceOf(msg.caller);
+        if (fromBalance > amount) {
+            let newFromBalance : Nat = fromBalance - amount;
+            balances.put(msg.caller, newFromBalance);
+
+            let toBalance = await balanceOf(to);
+            let newToBalance : Nat = toBalance + amount;
+            balances.put(to, newToBalance);
+
+            Debug.print(debug_show("Transferred " # debug_show(amount) # " from " # debug_show(Principal.toText(msg.caller)) # " to " # debug_show(Principal.toText(to))));
+
+            return "Success";
+        } else {
+            return "Insufficient balance";
+        }
+        
+
+    };
+
 }

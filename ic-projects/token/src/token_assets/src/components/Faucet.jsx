@@ -24,7 +24,7 @@ function Faucet() {
         </span>
         Faucet
       </h2>
-      <label>Get your free PinPin tokens here! Claim 10,000 PinPin Tokens to your account.</label>
+      <label>Get your free DNIPS tokens here! Claim 10,000 DNIPS Tokens to your account.</label>
       <p className="trade-buttons">
         <button 
           id="btn-payout" 
