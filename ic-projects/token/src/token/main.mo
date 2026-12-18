@@ -22,6 +22,7 @@ persistent actor Token {
     private transient var balances = HashMap.HashMap<Principal, Nat>(1, Principal.equal, Principal.hash);
     // Incase of a new canister, the balances HashMap will be empty, so we need to put the owner's balance
     if (balances.size() < 1) {
+        Debug.print(debug_show("Putting total supply to owner's balance"));
         balances.put(owner, totalSupply);
     };
 
